@@ -19,7 +19,7 @@ jobs:
   format:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup_bazel
         with: { cache-key: format }
       - run: tools/quality/check.sh format
@@ -27,7 +27,7 @@ jobs:
   lint:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup_bazel
         with: { cache-key: lint }
       - run: tools/quality/check.sh lint
@@ -35,7 +35,7 @@ jobs:
   skills_sync:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup_bazel
         with: { cache-key: skills }
       - name: Synced score_tooling skills must not drift
@@ -44,7 +44,7 @@ jobs:
   build_test:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup_bazel
         with: { cache-key: test }
       - run: tools/quality/check.sh build test
@@ -58,7 +58,7 @@ jobs:
   traceability:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup_bazel
         with: { cache-key: test }
       - run: tools/quality/check.sh traceability report
@@ -75,7 +75,7 @@ jobs:
   safety_sentinel:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup_bazel
         with: { cache-key: sentinel }
       - name: Safety Sentinel (SEooC safety work-product rules)
@@ -85,7 +85,7 @@ jobs:
     needs: build_test
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup_bazel
         with: { cache-key: cov }
       - run: tools/quality/check.sh coverage
@@ -108,7 +108,7 @@ jobs:
       matrix:
         gate: [asan, ubsan]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup_bazel
         with: { cache-key: '${{ matrix.gate }}' }
       - run: tools/quality/check.sh ${{ matrix.gate }}
