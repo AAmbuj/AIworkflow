@@ -48,7 +48,7 @@ jobs:
       - uses: ./.github/actions/setup_bazel
         with: { cache-key: test }
       - run: tools/quality/check.sh build test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: test-logs
@@ -65,7 +65,7 @@ jobs:
       - name: Copy SEooC HTML report out of the Bazel output tree
         if: always()
         run: cp -rL bazel-bin/speed_limiter/speed_limiter_doc/html seooc_report || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: speed_limiter-seooc-report
@@ -94,7 +94,7 @@ jobs:
         run: |
           mkdir -p coverage_report
           cp "$(bazel info output_path)/_coverage/_coverage_report.dat" coverage_report/lcov.info || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: coverage
