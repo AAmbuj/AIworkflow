@@ -1,0 +1,28 @@
+# Install: pip install pre-commit && pre-commit install
+# All hooks call the hermetic Bazel-managed tools (no host formatter/linter versions).
+repos:
+  - repo: local
+    hooks:
+      - id: bazel-format
+        name: format (clang-format, ruff, buildifier via Bazel)
+        entry: bazel run //:format.check
+        language: system
+        pass_filenames: false
+      - id: bazel-lint
+        name: lint (clang-tidy, ruff via Bazel aspects)
+        entry: tools/quality/check.sh lint
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+      - id: bazel-test
+        name: unit + traceability tests
+        entry: tools/quality/check.sh test
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+      - id: safety-sentinel
+        name: Safety Sentinel (SEooC safety work-product rules)
+        entry: tools/quality/check.sh sentinel
+        language: system
+        pass_filenames: false
+        files: ^(speed_limiter/|tools/quality/safety_sentinel)
