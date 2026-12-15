@@ -1,0 +1,26 @@
+@startuml dynamic_step_cycle
+
+' One 10 ms cycle (AOU_CyclicInvocation) at unit level.
+
+actor Integrator
+participant SpeedMonitor <<unit>>
+participant SpeedSignalValidator <<unit>>
+participant OverspeedDetector <<unit>>
+participant WarningManager <<unit>>
+
+Integrator -> SpeedMonitor : Step(sample)
+activate SpeedMonitor
+SpeedMonitor -> SpeedSignalValidator : Validate(sample)
+SpeedSignalValidator --> SpeedMonitor : signal_status
+alt signal valid and limit active
+    SpeedMonitor -> OverspeedDetector : Evaluate(speed, limit)
+    OverspeedDetector --> SpeedMonitor : detection_state
+else otherwise
+    SpeedMonitor -> OverspeedDetector : Reset()
+end
+SpeedMonitor -> WarningManager : Update(signal_status, detection_state)
+WarningManager --> SpeedMonitor : warning_output
+SpeedMonitor --> Integrator : warning_output
+deactivate SpeedMonitor
+
+@enduml

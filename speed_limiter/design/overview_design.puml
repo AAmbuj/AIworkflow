@@ -1,0 +1,14 @@
+@startuml overview_design
+
+' Boundary overview: the SEooC and its public API only. Internals are
+' elaborated in static_design.puml.
+
+package speed_limiter <<SEooC>> {
+    component "SpeedMonitoring" as SM <<component>>
+}
+
+interface IOverspeedWarningFunction
+
+speed_limiter -d- IOverspeedWarningFunction
+
+@enduml
