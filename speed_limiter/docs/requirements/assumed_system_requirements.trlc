@@ -1,0 +1,29 @@
+package SpeedLimiter
+
+import ScoreReq
+
+///////////////////////////////
+// Assumed System (Platform) Requirements
+// Requirements the SEooC assumes the vehicle system allocates to it.
+///////////////////////////////
+
+ScoreReq.AssumedSystemReq ASR_001 {
+    description = "The system shall warn the driver when the vehicle speed exceeds the driver-selected speed limit."
+    safety = ScoreReq.Asil.B
+    rationale = "A missing overspeed warning can lead to the driver unknowingly exceeding the selected limit."
+    version = 1
+}
+
+ScoreReq.AssumedSystemReq ASR_002 {
+    description = "The system shall indicate to the driver when the overspeed warning function is not available."
+    safety = ScoreReq.Asil.B
+    rationale = "The driver must not rely on a warning function that cannot detect overspeed due to a faulty speed signal."
+    version = 1
+}
+
+ScoreReq.AssumedSystemReq ASR_003 {
+    description = "The system shall allow the driver to set and clear a speed limit within a supported range."
+    safety = ScoreReq.Asil.B
+    rationale = "Only plausible speed limits may be used as the reference for the overspeed warning."
+    version = 1
+}

@@ -1,0 +1,37 @@
+package SpeedLimiter
+
+import ScoreReq
+
+///////////////////////////////
+// Assumptions of Use of the ``speed_limiter`` SEooC
+///////////////////////////////
+
+ScoreReq.AoU AOU_CyclicInvocation {
+    description = "The integrator shall call ``speed_limiter`` IOverspeedWarningFunction::Step every 10 ms (tolerance +/- 1 ms) with the most recent speed sample, and shall call all member functions of one instance from a single thread."
+    safety = ScoreReq.Asil.B
+    version = 1
+}
+
+ScoreReq.AoU AOU_SignalQualifier {
+    description = "The integrator shall set the qualifier of the speed sample passed to ``speed_limiter`` to SignalQualifier::kInvalid whenever the speed signal failed end-to-end protection (CRC, alive counter, timeout) or the sender reported a fault."
+    safety = ScoreReq.Asil.B
+    version = 1
+}
+
+ScoreReq.AoU AOU_WarningDisplay {
+    description = "The integrator shall present each WarningOutput value of ``speed_limiter`` to the driver within 100 ms, with WarningOutput::kSystemUnavailable distinguishable from WarningOutput::kOverspeedWarning and WarningOutput::kOff."
+    safety = ScoreReq.Asil.B
+    version = 1
+}
+
+ScoreReq.AoU AOU_PublicApiOnly {
+    description = "The integrator shall use ``speed_limiter`` only via the public headers speed_limiter/speed_monitor/overspeed_warning_function.h and speed_limiter/speed_monitor/speed_monitor.h and the public Bazel target //speed_limiter:speed_limiter_lib, and shall respect all preconditions documented as 'Behavior is undefined unless:' in the public headers."
+    safety = ScoreReq.Asil.B
+    version = 1
+}
+
+ScoreReq.AoU AOU_ExecutionEnvironment {
+    description = "The integrator shall build ``speed_limiter`` with the hermetic toolchain pinned in MODULE.bazel (LLVM 19.1.7, C++17) or with a toolchain qualified for ASIL B according to ISO 26262-8 clause 11, shall execute the ``speed_limiter`` unit and integration tests on the target platform, shall provide at least 1 KiB of free stack for each call of the public API, and shall not enable floating-point exception traps."
+    safety = ScoreReq.Asil.B
+    version = 1
+}

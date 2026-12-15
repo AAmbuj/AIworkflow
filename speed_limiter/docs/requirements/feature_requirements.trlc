@@ -1,0 +1,36 @@
+package SpeedLimiter
+
+import ScoreReq
+
+///////////////////////////////
+// Feature Requirements
+// Derived from the Assumed System Requirements.
+///////////////////////////////
+
+ScoreReq.FeatReq FEAT_001 {
+    description = "The speed limiter shall output an overspeed warning when the valid vehicle speed is greater than the active speed limit plus 3 km/h for 3 consecutive cycles and shall clear it when the valid vehicle speed is less than or equal to the active speed limit plus 1 km/h."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.ASR_001@1]
+    version = 1
+}
+
+ScoreReq.FeatReq FEAT_002 {
+    description = "The speed limiter shall output system unavailable in every cycle in which the vehicle speed signal is invalid or implausible."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.ASR_002@1]
+    version = 1
+}
+
+ScoreReq.FeatReq FEAT_003 {
+    description = "The speed limiter shall accept a speed limit in the range [30, 250] km/h, shall reject any other value without changing the active speed limit, and shall output no overspeed warning while no speed limit is active."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.ASR_003@1]
+    version = 1
+}
+
+ScoreReq.FeatReq FEAT_004 {
+    description = "After outputting system unavailable, the speed limiter shall keep outputting system unavailable until the vehicle speed signal has been valid for 10 consecutive cycles."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.ASR_002@1]
+    version = 1
+}
