@@ -26,3 +26,28 @@ git_override(
 
 bazel_dep(name = "trlc", version = "3.1.2")
 bazel_dep(name = "lobster", version = "1.0.6")
+
+###############################################################################
+# Hermetic sysroot: Ubuntu 24.04 packages from a dated snapshot.
+# No host /usr/include or /usr/lib is used by any C++ action.
+###############################################################################
+bazel_dep(name = "rules_distroless", version = "0.8.0")
+
+apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
+apt.install(
+    name = "aiworkflow_sysroot",
+    manifest = "//third_party/sysroot:manifest.yaml",
+    nolock = True,
+)
+use_repo(apt, "aiworkflow_sysroot", "aiworkflow_sysroot_resolve")
+
+sysroot_from_lock = use_repo_rule(
+    "@score_tooling//bazel/rules/sysroot_from_lock:sysroot_from_lock.bzl",
+    "sysroot_from_lock",
+)
+
+sysroot_from_lock(
+    name = "sysroot_linux_x86_64",
+    architecture = "amd64",
+    lock = "@aiworkflow_sysroot_resolve//:lock.json",
+)
