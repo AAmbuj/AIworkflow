@@ -1,0 +1,12 @@
+@startuml warning_manager_class_diagram
+
+namespace speed_limiter {
+    class WarningManager {
+        + {static} kRecoveryCycles : const uint8_t
+        - valid_cycle_count_ : uint8_t
+        - unavailable_ : bool
+        + Update(signal_status : SignalStatus, detection_state : DetectionState) noexcept : WarningOutput
+    }
+}
+
+@enduml
