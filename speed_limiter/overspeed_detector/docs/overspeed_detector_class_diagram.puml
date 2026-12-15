@@ -1,0 +1,15 @@
+@startuml overspeed_detector_class_diagram
+
+namespace speed_limiter {
+    class OverspeedDetector {
+        + {static} kActivationOffsetKph : const uint16_t
+        + {static} kDeactivationOffsetKph : const uint16_t
+        + {static} kDebounceCycles : const uint8_t
+        - debounce_count_ : uint8_t
+        - state_ : DetectionState
+        + Evaluate(speed : SpeedKph, limit : SpeedKph) noexcept : DetectionState
+        + Reset() noexcept : void
+    }
+}
+
+@enduml
