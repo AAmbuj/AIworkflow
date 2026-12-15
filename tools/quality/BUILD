@@ -24,6 +24,29 @@ py_binary(
     deps = [requirement("pyyaml")],
 )
 
+py_library(
+    name = "safety_sentinel_lib",
+    srcs = ["safety_sentinel.py"],
+    imports = ["../.."],
+)
+
+# Run with `bazel run` so it checks the source tree (BUILD_WORKSPACE_DIRECTORY).
+py_binary(
+    name = "safety_sentinel",
+    srcs = ["safety_sentinel.py"],
+    args = ["--seooc=speed_limiter"],
+)
+
+py_test(
+    name = "safety_sentinel_test",
+    size = "small",
+    srcs = ["safety_sentinel_test.py"],
+    deps = [
+        ":safety_sentinel_lib",
+        requirement("pytest"),
+    ],
+)
+
 py_test(
     name = "coverage_gate_test",
     size = "small",
