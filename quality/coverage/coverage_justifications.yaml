@@ -1,0 +1,9 @@
+# Justified coverage gaps. Each entry needs a reviewer-approved rationale.
+# A justified line/branch is counted as covered by the gate.
+# Example:
+#   - file: speed_limiter/foo/foo.cpp
+#     lines: [42]
+#     branches: ["57:0:1"]   # line:block:branch as in lcov BRDA
+#     rationale: "Defensive check required by AoU X, unreachable on host."
+#     approved_by: "safety-manager"
+justifications: []
