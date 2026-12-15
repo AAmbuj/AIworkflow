@@ -1,0 +1,30 @@
+// Copy into <seooc>/docs/requirements/*.trlc and replace <...>. IDs: ASR_nnn, FEAT_nnn,
+// COMP_<Unit>_nnn. Bump `version` on every change: derived links then fail until re-reviewed.
+package <SeoocPackage>
+
+import ScoreReq
+
+// Assumed system (platform) requirement: what the SEooC assumes the system allocates to it.
+ScoreReq.AssumedSystemReq ASR_<nnn> {
+    description = "The system shall <observable system behaviour>."
+    safety = ScoreReq.Asil.B
+    rationale = "<hazard / safety goal this protects>"
+    version = 1
+}
+
+// Feature requirement: observable behaviour of the SEooC, with exact thresholds.
+ScoreReq.FeatReq FEAT_<nnn> {
+    description = "The <seooc> shall <behaviour with exact values, timing and conditions>."
+    safety = ScoreReq.Asil.B
+    derived_from = [<SeoocPackage>.ASR_<nnn>@1]
+    version = 1
+}
+
+// Component requirement: a GUARANTEE of one unit/class. Never a caller obligation or UB
+// (those go to public-header Doxygen and AoUs).
+ScoreReq.CompReq COMP_<Unit>_<nnn> {
+    description = "<Class>::<Method> shall return <value> if and only if <exact predicate>."
+    safety = ScoreReq.Asil.B
+    derived_from = [<SeoocPackage>.FEAT_<nnn>@1]
+    version = 1
+}

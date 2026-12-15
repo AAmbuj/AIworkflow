@@ -1,0 +1,21 @@
+// Copy to <seooc>/<unit>/<unit>_test.cpp. One TEST per behaviour, named Given_When_Expect,
+// traced to CompReq IDs (comma-separated) and documented with given/when/then.
+#include "<seooc>/<unit>/<unit>.h"
+
+#include <gtest/gtest.h>
+
+namespace <seooc> {
+namespace {
+
+TEST(<Unit>Test, Given<Context>_When<Action>_Expect<Result>) {
+  ::testing::Test::RecordProperty("lobster-tracing", "<SeoocPackage>.COMP_<Unit>_<nnn>");
+  ::testing::Test::RecordProperty("given", "<context>");
+  ::testing::Test::RecordProperty("when", "<action>");
+  ::testing::Test::RecordProperty("then", "<expected result>");
+
+  <Unit> unit{};
+  EXPECT_EQ(unit.<Method>(<input>), <expected>);
+}
+
+}  // namespace
+}  // namespace <seooc>

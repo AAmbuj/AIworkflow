@@ -1,0 +1,24 @@
+// Copy into <seooc>/safety_analysis/<seooc>_failure_modes.trlc. One failure mode per public API
+// effect; reference the violated CompReq. *UndefinedBehavior failure modes list all 5 guidewords.
+package <SeoocFm>
+
+import ScoreReq
+import <api_package>
+
+ScoreReq.FailureMode <Method><Effect> {
+    guidewords = [ScoreReq.Guideword.Wrong]
+    description = "<Method> returns <wrong result> although <condition>, violating <SeoocPackage>.COMP_<Unit>_<nnn>."
+    failureeffect = "<effect at element boundary> (violates <SeoocPackage>.ASR_<nnn>)."
+    interface = [<api_package>.<seooc>_<Interface>_<Method>]
+    safety = ScoreReq.Asil.B
+    version = 1
+}
+
+ScoreReq.FailureMode <Class>UndefinedBehavior {
+    guidewords = [ScoreReq.Guideword.LossOfFunction, ScoreReq.Guideword.ArbitraryExecution, ScoreReq.Guideword.PartialFunction, ScoreReq.Guideword.Wrong, ScoreReq.Guideword.ExceedingFunction]
+    description = "<Class> exhibits undefined behaviour."
+    failureeffect = "Any behaviour, including arbitrary execution."
+    interface = [<api_package>.<seooc>_<Interface>_<Method>]
+    safety = ScoreReq.Asil.B
+    version = 1
+}
