@@ -79,3 +79,20 @@ llvm.sysroot(
 use_repo(llvm, "llvm_toolchain", "llvm_toolchain_llvm")
 
 register_toolchains("@llvm_toolchain//:all")
+
+###############################################################################
+# Hermetic Python: CPython 3.11 downloaded by rules_python, hash-locked deps.
+###############################################################################
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.11",
+)
+
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+pip.parse(
+    hub_name = "py_deps",
+    python_version = "3.11",
+    requirements_lock = "//tools/python:requirements_lock.txt",
+)
+use_repo(pip, "py_deps")
