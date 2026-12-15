@@ -1,0 +1,12 @@
+# Traces: SpeedLimiter.FEAT_001
+# speed_kph,qualifier,limit_kph,expected   (limit: empty = unchanged, 0 = clear)
+45,valid,50,off
+48,valid,,off
+51,valid,,off
+54,valid,,off
+54,valid,,off
+54,valid,,warning
+54,valid,,warning
+52,valid,,warning
+51,valid,,off
+50,valid,,off
