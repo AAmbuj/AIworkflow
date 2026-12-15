@@ -1,0 +1,14 @@
+@startuml speed_signal_validator_class_diagram
+
+namespace speed_limiter {
+    class SpeedSignalValidator {
+        + {static} kMaxPlausibleSpeedKph : const uint16_t
+        + {static} kMaxSpeedDeltaPerCycleKph : const uint16_t
+        - previous_speed_ : SpeedKph
+        - has_previous_speed_ : bool
+        + Validate(sample : const SpeedSample&) noexcept : SignalStatus
+        - IsGradientPlausible(speed : SpeedKph) const noexcept : bool
+    }
+}
+
+@enduml
