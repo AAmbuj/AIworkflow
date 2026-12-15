@@ -1,0 +1,24 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  full_from_clean_cache:
+    # No restored disk cache: proves the hermetic build reproduces from pinned inputs only.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Lockfile is up to date
+        run: |
+          bazel mod deps --lockfile_mode=update
+          git diff --exit-code MODULE.bazel.lock
+      - name: Enable --config=ci
+        run: echo "common --config=ci" > user.bazelrc
+      - name: All gates, cold action cache
+        run: tools/quality/check.sh format lint build test traceability sentinel coverage asan ubsan
