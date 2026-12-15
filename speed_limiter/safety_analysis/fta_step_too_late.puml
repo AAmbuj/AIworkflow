@@ -1,0 +1,11 @@
+@startuml fta_step_too_late
+
+!include fta_metamodel.puml
+
+$FailureMode("Step returns too late", "SpeedLimiterFm.StepTooLate")
+$OrGate("OG1", "SpeedLimiterFm.StepTooLate")
+$RootCause("Step not called every 10 ms from a single thread", "StepNotCalledCyclically", "OG1")
+$RootCause("Execution time of Step not bounded", "UnboundedExecutionTime", "OG1")
+$TransferInGate("SpeedLimiterFm.SpeedLimiterElementWideFailure", "OG1")
+
+@enduml

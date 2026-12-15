@@ -1,0 +1,15 @@
+@startuml fta_step_missing_system_unavailable
+
+!include fta_metamodel.puml
+
+$FailureMode("Step misses system unavailable", "SpeedLimiterFm.StepMissingSystemUnavailable")
+$OrGate("OG1", "SpeedLimiterFm.StepMissingSystemUnavailable")
+$RootCause("SpeedSignalValidator qualifier, range or gradient check error", "SpeedSignalValidatorLogicError", "OG1")
+$RootCause("WarningManager arbitration or recovery logic error", "WarningManagerLogicError", "OG1")
+$RootCause("SpeedMonitor skips, resets or mis-wires validation, detection or arbitration", "SpeedMonitorCompositionError", "OG1")
+$RootCause("Corrupted speed signal passed with valid qualifier", "CorruptedSignalWithValidQualifier", "OG1")
+$RootCause("Warning output not presented distinguishably to the driver", "WarningOutputNotPresented", "OG1")
+$TransferInGate("SpeedLimiterFm.SpeedMonitorUndefinedBehavior", "OG1")
+$TransferInGate("SpeedLimiterFm.SpeedLimiterElementWideFailure", "OG1")
+
+@enduml

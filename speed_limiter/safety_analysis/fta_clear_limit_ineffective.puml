@@ -1,0 +1,11 @@
+@startuml fta_clear_limit_ineffective
+
+!include fta_metamodel.puml
+
+$FailureMode("ClearLimit is ineffective", "SpeedLimiterFm.ClearLimitIneffective")
+$OrGate("OG1", "SpeedLimiterFm.ClearLimitIneffective")
+$RootCause("SpeedMonitor does not deactivate the limit or reset the detection", "ClearLimitResetError", "OG1")
+$TransferInGate("SpeedLimiterFm.SpeedMonitorUndefinedBehavior", "OG1")
+$TransferInGate("SpeedLimiterFm.SpeedLimiterElementWideFailure", "OG1")
+
+@enduml

@@ -1,0 +1,81 @@
+package SpeedLimiterFm
+
+import ScoreReq
+import speed_limiter_api
+
+// Failure modes of the public API of the ``speed_limiter`` SEooC.
+
+ScoreReq.FailureMode StepMissingOverspeedWarning {
+    guidewords = [ScoreReq.Guideword.LossOfFunction, ScoreReq.Guideword.Wrong]
+    description = "Step returns WarningOutput::kOff although the signal is valid, a limit is active and the speed exceeded limit plus 3 km/h for 3 consecutive cycles, violating SpeedLimiter.COMP_OverspeedDetector_001, SpeedLimiter.COMP_OverspeedDetector_002 or SpeedLimiter.COMP_WarningManager_003."
+    failureeffect = "The driver is not warned about overspeed (violates SpeedLimiter.ASR_001)."
+    interface = [speed_limiter_api.speed_limiter_IOverspeedWarningFunction_Step]
+    safety = ScoreReq.Asil.B
+    version = 1
+}
+
+ScoreReq.FailureMode StepMissingSystemUnavailable {
+    guidewords = [ScoreReq.Guideword.Wrong]
+    description = "Step returns WarningOutput::kOff or WarningOutput::kOverspeedWarning although the speed sample is invalid or the recovery time has not elapsed, violating SpeedLimiter.COMP_SpeedSignalValidator_001, SpeedLimiter.COMP_SpeedSignalValidator_002, SpeedLimiter.COMP_SpeedSignalValidator_003, SpeedLimiter.COMP_WarningManager_001, SpeedLimiter.COMP_WarningManager_002 or SpeedLimiter.COMP_SpeedMonitor_003."
+    failureeffect = "The driver relies on a warning function that cannot detect overspeed (violates SpeedLimiter.ASR_002)."
+    interface = [speed_limiter_api.speed_limiter_IOverspeedWarningFunction_Step]
+    safety = ScoreReq.Asil.B
+    version = 1
+}
+
+ScoreReq.FailureMode StepTooLate {
+    guidewords = [ScoreReq.Guideword.TooLate]
+    description = "Step does not return its WarningOutput within the 10 ms cycle."
+    failureeffect = "The warning or the unavailability is presented to the driver late (violates SpeedLimiter.ASR_001 or SpeedLimiter.ASR_002)."
+    interface = [speed_limiter_api.speed_limiter_IOverspeedWarningFunction_Step]
+    safety = ScoreReq.Asil.B
+    version = 1
+}
+
+ScoreReq.FailureMode SetLimitWrongLimit {
+    guidewords = [ScoreReq.Guideword.Wrong]
+    description = "SetLimit activates a limit outside [30, 250] km/h, rejects a limit inside the range or changes the active limit when rejecting, violating SpeedLimiter.COMP_SpeedMonitor_001."
+    failureeffect = "The overspeed warning uses a wrong reference speed (violates SpeedLimiter.ASR_003)."
+    interface = [speed_limiter_api.speed_limiter_IOverspeedWarningFunction_SetLimit]
+    safety = ScoreReq.Asil.B
+    version = 1
+}
+
+ScoreReq.FailureMode ClearLimitIneffective {
+    guidewords = [ScoreReq.Guideword.PartialFunction]
+    description = "After ClearLimit, Step still returns WarningOutput::kOverspeedWarning, violating SpeedLimiter.COMP_SpeedMonitor_002."
+    failureeffect = "The driver is warned against a limit that was cleared (violates SpeedLimiter.ASR_003)."
+    interface = [speed_limiter_api.speed_limiter_IOverspeedWarningFunction_ClearLimit]
+    safety = ScoreReq.Asil.B
+    version = 1
+}
+
+ScoreReq.FailureMode SpeedMonitorUndefinedBehavior {
+    guidewords = [
+        ScoreReq.Guideword.LossOfFunction,
+        ScoreReq.Guideword.ArbitraryExecution,
+        ScoreReq.Guideword.PartialFunction,
+        ScoreReq.Guideword.Wrong,
+        ScoreReq.Guideword.ExceedingFunction
+    ]
+    description = "A public API function of SpeedMonitor exhibits undefined behavior, so none of SpeedLimiter.COMP_SpeedMonitor_001, SpeedLimiter.COMP_SpeedMonitor_002 or SpeedLimiter.COMP_SpeedMonitor_003 is guaranteed."
+    failureeffect = "Arbitrary warning output or arbitrary program behavior (violates SpeedLimiter.ASR_001, SpeedLimiter.ASR_002 and SpeedLimiter.ASR_003)."
+    interface = [speed_limiter_api.speed_limiter_IOverspeedWarningFunction_SetLimit, speed_limiter_api.speed_limiter_IOverspeedWarningFunction_ClearLimit, speed_limiter_api.speed_limiter_IOverspeedWarningFunction_Step]
+    safety = ScoreReq.Asil.B
+    version = 1
+}
+
+ScoreReq.FailureMode SpeedLimiterElementWideFailure {
+    guidewords = [
+        ScoreReq.Guideword.LossOfFunction,
+        ScoreReq.Guideword.ArbitraryExecution,
+        ScoreReq.Guideword.PartialFunction,
+        ScoreReq.Guideword.Wrong,
+        ScoreReq.Guideword.ExceedingFunction
+    ]
+    description = "Any public API function of ``speed_limiter`` deviates from its component requirements due to a cause that affects the whole element."
+    failureeffect = "Any of SpeedLimiter.ASR_001, SpeedLimiter.ASR_002 or SpeedLimiter.ASR_003 is violated."
+    interface = [speed_limiter_api.speed_limiter_IOverspeedWarningFunction_SetLimit, speed_limiter_api.speed_limiter_IOverspeedWarningFunction_ClearLimit, speed_limiter_api.speed_limiter_IOverspeedWarningFunction_Step]
+    safety = ScoreReq.Asil.B
+    version = 1
+}

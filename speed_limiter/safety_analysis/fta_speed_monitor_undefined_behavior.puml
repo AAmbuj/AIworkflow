@@ -1,0 +1,12 @@
+@startuml fta_speed_monitor_undefined_behavior
+
+!include fta_metamodel.puml
+
+$FailureMode("SpeedMonitor undefined behavior", "SpeedLimiterFm.SpeedMonitorUndefinedBehavior")
+$OrGate("OG1", "SpeedLimiterFm.SpeedMonitorUndefinedBehavior")
+$RootCause("Concurrent unsynchronized access to one instance (data race)", "ConcurrentUnsynchronizedAccess", "OG1")
+$RootCause("Call on an instance outside its lifetime", "UseOutsideLifetime", "OG1")
+$RootCause("Integer overflow or out-of-bounds access in the implementation", "ImplementationUndefinedBehavior", "OG1")
+$RootCause("Stack exhaustion when calling the API", "StackExhaustion", "OG1")
+
+@enduml
