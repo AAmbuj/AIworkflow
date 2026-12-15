@@ -1,0 +1,11 @@
+@startuml public_api
+
+namespace speed_limiter {
+    interface IOverspeedWarningFunction {
+        + SetLimit(limit: SpeedKph): bool
+        + ClearLimit(): void
+        + Step(sample: SpeedSample): WarningOutput
+    }
+}
+
+@enduml

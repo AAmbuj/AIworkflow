@@ -1,0 +1,11 @@
+@startuml fta_element_wide_causes
+
+!include fta_metamodel.puml
+
+$FailureMode("Element-wide failure of speed_limiter", "SpeedLimiterFm.SpeedLimiterElementWideFailure")
+$OrGate("OG1", "SpeedLimiterFm.SpeedLimiterElementWideFailure")
+$RootCause("Defect in compiler, standard library or build toolchain", "TechStackDefect", "OG1")
+$RootCause("Platform limitation or defect (CPU, OS, memory)", "PlatformLimitationOrDefect", "OG1")
+$RootCause("Floating-point exception trap enabled by the integrator", "FloatingPointExceptionTrapped", "OG1")
+
+@enduml

@@ -1,0 +1,10 @@
+# CodeQL configuration shared by local runs and .github/workflows/codeql.yml.
+# The query suite is the one shipped in the pinned bundle (no online pack download):
+#   codeql/cpp-queries:codeql-suites/cpp-security-and-quality.qls
+# For compiled languages CodeQL extracts everything that is built; findings in the
+# paths below are filtered out of the gate (tests and QM host tooling).
+name: speed-limiter-codeql
+paths-ignore:
+  - speed_limiter/sim
+  - speed_limiter/integration_test
+  - external

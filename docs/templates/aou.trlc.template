@@ -1,0 +1,11 @@
+// Copy into <seooc>/docs/aous.trlc. Name the SEooC in double backticks, keep it concise; detailed
+// per-function preconditions belong in the public header Doxygen.
+package <SeoocPackage>
+
+import ScoreReq
+
+ScoreReq.AoU AOU_<Topic> {
+    description = "The integrator shall <obligation> when using ``<seooc>`` <API>."
+    safety = ScoreReq.Asil.B
+    version = 1
+}

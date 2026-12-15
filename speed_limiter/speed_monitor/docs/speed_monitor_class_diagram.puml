@@ -1,0 +1,36 @@
+@startuml speed_monitor_class_diagram
+
+namespace speed_limiter {
+    abstract class IOverspeedWarningFunction {
+        + {abstract} SetLimit(limit : SpeedKph) noexcept : bool
+        + {abstract} ClearLimit() noexcept : void
+        + {abstract} Step(sample : const SpeedSample&) noexcept : WarningOutput
+    }
+
+    class SpeedMonitor {
+        + {static} kMinLimitKph : const uint16_t
+        + {static} kMaxLimitKph : const uint16_t
+        - validator_ : SpeedSignalValidator
+        - detector_ : OverspeedDetector
+        - warning_manager_ : WarningManager
+        - limit_ : SpeedKph
+        - limit_active_ : bool
+        + SetLimit(limit : SpeedKph) noexcept override : bool
+        + ClearLimit() noexcept override : void
+        + Step(sample : const SpeedSample&) noexcept override : WarningOutput
+    }
+
+    class SpeedSignalValidator {
+    }
+    class OverspeedDetector {
+    }
+    class WarningManager {
+    }
+
+    IOverspeedWarningFunction <|-- SpeedMonitor
+    SpeedMonitor *-- SpeedSignalValidator
+    SpeedMonitor *-- OverspeedDetector
+    SpeedMonitor *-- WarningManager
+}
+
+@enduml

@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # Action updates only; Bazel deps are bumped deliberately (tool qualification impact).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

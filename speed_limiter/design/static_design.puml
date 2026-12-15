@@ -1,0 +1,21 @@
+@startuml static_design
+
+component SpeedMonitoring <<component>> {
+    component SpeedMonitor <<unit>>
+    component SpeedSignalValidator <<unit>>
+    component OverspeedDetector <<unit>>
+    component WarningManager <<unit>>
+
+    interface ISignalValidation
+    interface IOverspeedDetection
+    interface IWarningArbitration
+
+    SpeedMonitor -d-( ISignalValidation
+    SpeedSignalValidator -u- ISignalValidation
+    SpeedMonitor -d-( IOverspeedDetection
+    OverspeedDetector -u- IOverspeedDetection
+    SpeedMonitor -d-( IWarningArbitration
+    WarningManager -u- IWarningArbitration
+}
+
+@enduml

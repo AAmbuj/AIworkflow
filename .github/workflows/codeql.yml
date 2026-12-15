@@ -1,0 +1,29 @@
+name: CodeQL
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * 1"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analyze:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup_bazel
+        with: { cache-key: codeql }
+      # Uses the CodeQL bundle pinned in MODULE.bazel (same version as local runs).
+      - name: CodeQL (C++ security-and-quality)
+        run: quality/codeql/run_codeql_local.sh "${GITHUB_WORKSPACE}/codeql-results.sarif"
+      - name: Upload SARIF to code scanning
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: codeql-results.sarif
+          category: cpp

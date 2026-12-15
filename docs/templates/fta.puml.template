@@ -1,0 +1,13 @@
+' Copy to <seooc>/safety_analysis/fta_<failure_mode>.puml (one tree per failure mode).
+' Root causes are specific mechanisms. The same alias may appear in several trees only with an identical title.
+@startuml fta_<failure_mode>
+
+!include fta_metamodel.puml
+
+$FailureMode("<short title>", "<SeoocFm>.<FailureMode>")
+$OrGate("OG1", "<SeoocFm>.<FailureMode>")
+$RootCause("<Unit> <specific logic error>", "<Unit>LogicError", "OG1")
+$RootCause("<integrator violates AoU X: specific mechanism>", "<Mechanism>", "OG1")
+$TransferInGate("<SeoocFm>.<Class>UndefinedBehavior", "OG1")
+
+@enduml

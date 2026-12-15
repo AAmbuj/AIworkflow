@@ -1,0 +1,7 @@
+# LLVM source-based coverage (statement + branch) for the hermetic clang toolchain.
+coverage:cov --combined_report=lcov
+coverage:cov --experimental_generate_llvm_lcov
+coverage:cov --experimental_fetch_all_coverage_outputs
+coverage:cov --instrumentation_filter=^//speed_limiter[/:],-//speed_limiter/.*_test,-//speed_limiter/sim[/:]
+coverage:cov --instrument_test_targets=false
+coverage:cov --test_tag_filters=-manual

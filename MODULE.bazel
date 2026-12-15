@@ -1,0 +1,131 @@
+"""AIWorkflow — ASIL-B oriented automotive software baseline (hermetic Bazel)."""
+
+module(
+    name = "aiworkflow",
+    version = "0.1.0",
+)
+
+###############################################################################
+# Core rules
+###############################################################################
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "bazel_skylib", version = "1.9.0")
+bazel_dep(name = "rules_cc", version = "0.2.25")
+bazel_dep(name = "rules_python", version = "1.9.3")
+bazel_dep(name = "rules_shell", version = "0.6.1")
+
+###############################################################################
+# Safety / traceability tooling (Eclipse SCORE rules_score, TRLC, LOBSTER)
+###############################################################################
+bazel_dep(name = "score_tooling", version = "3.2.1")
+git_override(
+    module_name = "score_tooling",
+    commit = "f945156c1e10e956eb86f61adb69928f725bc55c",
+    remote = "https://github.com/eclipse-score/tooling.git",
+)
+
+bazel_dep(name = "trlc", version = "3.1.2")
+bazel_dep(name = "lobster", version = "1.0.6")
+
+###############################################################################
+# Test & quality tooling (dev only: never part of the delivered product)
+###############################################################################
+bazel_dep(name = "googletest", version = "1.17.0.bcr.2")
+
+bazel_dep(name = "aspect_rules_lint", version = "2.5.2", dev_dependency = True)
+bazel_dep(name = "buildifier_prebuilt", version = "8.2.0.2", dev_dependency = True)
+
+###############################################################################
+# Hermetic sysroot: Ubuntu 24.04 packages from a dated snapshot.
+# No host /usr/include or /usr/lib is used by any C++ action.
+###############################################################################
+bazel_dep(name = "rules_distroless", version = "0.8.0")
+
+apt = use_extension("@rules_distroless//apt:extensions.bzl", "apt")
+apt.install(
+    name = "aiworkflow_sysroot",
+    manifest = "//third_party/sysroot:manifest.yaml",
+    nolock = True,
+)
+use_repo(apt, "aiworkflow_sysroot", "aiworkflow_sysroot_resolve")
+
+sysroot_from_lock = use_repo_rule(
+    "@score_tooling//bazel/rules/sysroot_from_lock:sysroot_from_lock.bzl",
+    "sysroot_from_lock",
+)
+
+sysroot_from_lock(
+    name = "sysroot_linux_x86_64",
+    architecture = "amd64",
+    lock = "@aiworkflow_sysroot_resolve//:lock.json",
+)
+
+###############################################################################
+# Hermetic C++ toolchain: LLVM/Clang 19.1.7 downloaded by toolchains_llvm.
+# The same LLVM release provides clang-tidy, clang-format and llvm-cov.
+###############################################################################
+bazel_dep(name = "toolchains_llvm", version = "1.8.0")
+
+llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm")
+llvm.toolchain(
+    compile_flags = {"": [
+        "-ffp-model=strict",
+        "-fstack-protector-strong",
+        "-fno-omit-frame-pointer",
+        "-fcolor-diagnostics",
+        "-U_FORTIFY_SOURCE",
+    ]},
+    cxx_standard = {"": "c++17"},
+    extra_link_libs = {"": ["-lrt"]},
+    llvm_version = "19.1.7",
+)
+llvm.sysroot(
+    name = "llvm_toolchain",
+    label = "@sysroot_linux_x86_64//sysroot",
+    targets = ["linux-x86_64"],
+)
+use_repo(llvm, "llvm_toolchain", "llvm_toolchain_llvm")
+
+register_toolchains("@llvm_toolchain//:all")
+
+###############################################################################
+# Hermetic Python: CPython 3.11 downloaded by rules_python, hash-locked deps.
+###############################################################################
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(
+    is_default = True,
+    python_version = "3.11",
+)
+
+pip = use_extension("@rules_python//python/extensions:pip.bzl", "pip")
+pip.parse(
+    hub_name = "py_deps",
+    python_version = "3.11",
+    requirements_lock = "//tools/python:requirements_lock.txt",
+)
+use_repo(pip, "py_deps")
+
+###############################################################################
+# CodeQL CLI bundle (pinned by version + sha256)
+###############################################################################
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+http_archive(
+    name = "codeql_bundle_linux64",
+    build_file_content = """
+filegroup(
+    name = "codeql_bin",
+    srcs = ["codeql"],
+    visibility = ["//visibility:public"],
+)
+
+filegroup(
+    name = "bundle",
+    srcs = glob(["**"]),
+    visibility = ["//visibility:public"],
+)
+""",
+    sha256 = "7f62a5c5c1ba7212edaf7c104c2097d77fa9ae97108295ebf84772e90a13b4a5",
+    strip_prefix = "codeql",
+    urls = ["https://github.com/github/codeql-action/releases/download/codeql-bundle-v2.23.6/codeql-bundle-linux64.tar.gz"],
+)

@@ -1,0 +1,86 @@
+package SpeedLimiter
+
+import ScoreReq
+
+///////////////////////////////
+// Component Requirements of SpeedMonitoring
+// Guarantees of the component. Caller obligations are documented as
+// "Behavior is undefined unless:" in the public headers and as AoUs.
+///////////////////////////////
+
+ScoreReq.CompReq COMP_SpeedSignalValidator_001 {
+    description = "SpeedSignalValidator::Validate shall return SignalStatus::kInvalid if the sample qualifier is not SignalQualifier::kValid."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.FEAT_002@1]
+    version = 1
+}
+
+ScoreReq.CompReq COMP_SpeedSignalValidator_002 {
+    description = "SpeedSignalValidator::Validate shall return SignalStatus::kInvalid if the sample speed is greater than 300 km/h."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.FEAT_002@1]
+    version = 1
+}
+
+ScoreReq.CompReq COMP_SpeedSignalValidator_003 {
+    description = "SpeedSignalValidator::Validate shall return SignalStatus::kInvalid if the previous sample had qualifier SignalQualifier::kValid and a speed less than or equal to 300 km/h and the absolute speed difference to it is greater than 3 km/h; in all other cases not covered by COMP_SpeedSignalValidator_001 and COMP_SpeedSignalValidator_002 it shall return SignalStatus::kValid."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.FEAT_002@1]
+    version = 1
+}
+
+ScoreReq.CompReq COMP_OverspeedDetector_001 {
+    description = "In state DetectionState::kNormal, OverspeedDetector::Evaluate shall return DetectionState::kOverspeed on the 3rd consecutive call with speed greater than limit plus 3 km/h, and shall restart counting on any call with speed less than or equal to limit plus 3 km/h, for all representable speed and limit values."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.FEAT_001@1]
+    version = 1
+}
+
+ScoreReq.CompReq COMP_OverspeedDetector_002 {
+    description = "In state DetectionState::kOverspeed, OverspeedDetector::Evaluate shall return DetectionState::kNormal if speed is less than or equal to limit plus 1 km/h and DetectionState::kOverspeed otherwise; OverspeedDetector::Reset shall set the state to DetectionState::kNormal and restart counting."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.FEAT_001@1]
+    version = 1
+}
+
+ScoreReq.CompReq COMP_WarningManager_001 {
+    description = "WarningManager::Update shall return WarningOutput::kSystemUnavailable if the signal status is not SignalStatus::kValid, independent of the detection state."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.FEAT_002@1]
+    version = 1
+}
+
+ScoreReq.CompReq COMP_WarningManager_002 {
+    description = "After returning WarningOutput::kSystemUnavailable, WarningManager::Update shall return WarningOutput::kSystemUnavailable for the next 9 consecutive calls with SignalStatus::kValid; any call with another signal status shall restart this count."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.FEAT_004@1]
+    version = 1
+}
+
+ScoreReq.CompReq COMP_WarningManager_003 {
+    description = "In cases not covered by COMP_WarningManager_001 and COMP_WarningManager_002, WarningManager::Update shall return WarningOutput::kOverspeedWarning if the detection state is DetectionState::kOverspeed and WarningOutput::kOff otherwise."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.FEAT_001@1]
+    version = 1
+}
+
+ScoreReq.CompReq COMP_SpeedMonitor_001 {
+    description = "SpeedMonitor::SetLimit shall activate the given limit and return true if and only if it is in the range [30, 250] km/h; otherwise it shall return false and leave the active limit unchanged."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.FEAT_003@1]
+    version = 1
+}
+
+ScoreReq.CompReq COMP_SpeedMonitor_002 {
+    description = "While no limit is active, SpeedMonitor::Step shall not return WarningOutput::kOverspeedWarning; SpeedMonitor::ClearLimit shall deactivate the limit and reset the overspeed detection."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.FEAT_003@1]
+    version = 1
+}
+
+ScoreReq.CompReq COMP_SpeedMonitor_003 {
+    description = "SpeedMonitor::Step shall return WarningOutput::kSystemUnavailable and reset the overspeed detection when the speed sample is classified invalid, also if an overspeed warning was output in the previous cycle."
+    safety = ScoreReq.Asil.B
+    derived_from = [SpeedLimiter.FEAT_002@1, SpeedLimiter.FEAT_001@1]
+    version = 1
+}

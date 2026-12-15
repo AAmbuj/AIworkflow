@@ -1,0 +1,24 @@
+.. Copy to <seooc>/<unit>/docs/<unit>_design.rst. Keep it lean and quantitative:
+.. only Complexity, Memory Allocation and Thread Safety (contracts live in header Doxygen).
+
+<Unit> Unit Design
+^^^^^^^^^^^^^^^^^^
+
+.. uml:: <unit>_class_diagram.puml
+
+Complexity
+----------
+
+- Runtime: O(1) per call of ``<Method>``.
+- Space: <n> bytes of member state (``<member>`` : ``<type>``, ...).
+
+Memory Allocation
+-----------------
+
+No dynamic allocation: 0 heap allocations per call; all state is held in members.
+
+Thread Safety
+-------------
+
+Not thread-safe. Concurrent calls on one instance are undefined behaviour; distinct instances may be
+used from different threads.

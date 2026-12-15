@@ -1,0 +1,11 @@
+/bazel-*
+user.bazelrc
+.cache/
+__pycache__/
+*.pyc
+/coverage_report/
+/codeql-db/
+*.sarif
+codeql-results.sarif
+.ruff_cache/
+.pytest_cache/

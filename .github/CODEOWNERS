@@ -1,0 +1,15 @@
+# Safety-relevant work products require an independent safety reviewer (ISO 26262-2 confirmation
+# measures). Replace the team handles with your organisation's teams.
+*                                   @your-org/speed-limiter-devs
+/speed_limiter/**/docs/             @your-org/speed-limiter-devs @your-org/safety-reviewers
+/speed_limiter/docs/                @your-org/safety-reviewers
+/speed_limiter/design/              @your-org/safety-reviewers
+/speed_limiter/safety_analysis/     @your-org/safety-reviewers
+/speed_limiter/*.lock.yaml          @your-org/safety-reviewers
+/quality/                           @your-org/safety-reviewers
+/bazel/                             @your-org/safety-reviewers
+/MODULE.bazel                       @your-org/safety-reviewers
+/MODULE.bazel.lock                  @your-org/safety-reviewers
+/.bazelrc                           @your-org/safety-reviewers
+/.github/skills/                    @your-org/safety-reviewers
+/AGENTS.md                          @your-org/safety-reviewers

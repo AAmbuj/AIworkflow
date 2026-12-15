@@ -1,0 +1,31 @@
+name: Setup Bazel
+description: >
+  Bazelisk (version from .bazelversion) plus repository and disk caches. All compilers,
+  linters and Python come from MODULE.bazel (hermetic); nothing else is installed on the runner.
+inputs:
+  cache-key:
+    description: Job-specific cache key suffix (e.g. lint, test, cov).
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Restore Bazel repository cache (downloads, keyed on lockfile)
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/bazel-repo
+        key: bazel-repo-${{ runner.os }}-${{ hashFiles('MODULE.bazel.lock') }}
+        restore-keys: bazel-repo-${{ runner.os }}-
+    - name: Restore Bazel disk cache (action outputs)
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/bazel-disk
+        key: bazel-disk-${{ inputs.cache-key }}-${{ runner.os }}-${{ hashFiles('MODULE.bazel.lock', '.bazelrc', '**/BUILD', '**/*.bzl') }}-${{ github.sha }}
+        restore-keys: |
+          bazel-disk-${{ inputs.cache-key }}-${{ runner.os }}-${{ hashFiles('MODULE.bazel.lock', '.bazelrc', '**/BUILD', '**/*.bzl') }}-
+          bazel-disk-${{ inputs.cache-key }}-${{ runner.os }}-
+    - name: Bazel version
+      shell: bash
+      run: bazel --version  # ubuntu runners ship bazelisk as `bazel`; it honours .bazelversion
+    - name: Enable --config=ci (lockfile enforcement, cache paths, CI output)
+      shell: bash
+      run: echo "common --config=ci" > user.bazelrc

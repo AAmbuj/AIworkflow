@@ -1,0 +1,25 @@
+// Copy into <seooc>/safety_analysis/<seooc>_assessments.trlc. Exactly one assessment per root cause.
+// Cite only tests and gates that exist (grep the test names).
+package <SeoocSa>
+
+import ScoreReq
+import <SeoocPackage>
+import <fta_package>
+
+// Implementation error: measures = [], name the real tests and gates.
+ScoreReq.RootCauseAssessment <Unit>ImplementationErrorAssessment {
+    root_causes = [<fta_package>.<Unit>LogicError]
+    measures = []
+    safety = ScoreReq.Asil.B
+    rationale = "Verified by <test_file>.cpp traced to <SeoocPackage>.COMP_<Unit>_<nnn>: <TestName1>, <TestName2>, with 100 % statement and branch coverage gated in CI."
+    version = 1
+}
+
+// Integrator error: list only the AoUs argued in the rationale.
+ScoreReq.RootCauseAssessment <Mechanism>Assessment {
+    root_causes = [<fta_package>.<Mechanism>]
+    measures = [<SeoocPackage>.AOU_<Topic>@1]
+    safety = ScoreReq.Asil.B
+    rationale = "<How the AoU prevents the mechanism>."
+    version = 1
+}

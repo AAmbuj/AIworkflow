@@ -1,0 +1,11 @@
+# Structural coverage gate (ISO 26262-6 Table 9: statement + branch coverage for ASIL-B).
+# Paths are matched as prefixes against lcov SF: entries. First matching rule wins.
+rules:
+  - path: speed_limiter/sim/
+    exclude: true  # host simulator, QM tooling, not part of the SEooC
+  - path: speed_limiter/
+    line: 100.0
+    branch: 100.0
+default:
+  line: 80.0
+  branch: 80.0

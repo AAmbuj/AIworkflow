@@ -1,0 +1,11 @@
+@startuml fta_set_limit_wrong_limit
+
+!include fta_metamodel.puml
+
+$FailureMode("SetLimit handles the limit wrongly", "SpeedLimiterFm.SetLimitWrongLimit")
+$OrGate("OG1", "SpeedLimiterFm.SetLimitWrongLimit")
+$RootCause("SpeedMonitor limit range check error", "LimitRangeCheckError", "OG1")
+$TransferInGate("SpeedLimiterFm.SpeedMonitorUndefinedBehavior", "OG1")
+$TransferInGate("SpeedLimiterFm.SpeedLimiterElementWideFailure", "OG1")
+
+@enduml

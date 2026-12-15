@@ -1,0 +1,6 @@
+# Static analysis via rules_lint aspects (results cached per target).
+build:lint --aspects=//quality/static_analysis:linters.bzl%clang_tidy
+build:lint --aspects=//quality/static_analysis:linters.bzl%ruff
+build:lint --output_groups=rules_lint_report
+build:lint --@aspect_rules_lint//lint:fail_on_violation
+build:lint --keep_going

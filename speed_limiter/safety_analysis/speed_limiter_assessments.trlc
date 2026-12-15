@@ -1,0 +1,116 @@
+package SpeedLimiterSa
+
+import ScoreReq
+import SpeedLimiter
+import speed_limiter_fta
+
+///////////////////////////////
+// Root cause assessments of the ``speed_limiter`` SEooC
+///////////////////////////////
+
+ScoreReq.RootCauseAssessment SpeedSignalValidatorImplementationErrorAssessment {
+    root_causes = [speed_limiter_fta.SpeedSignalValidatorLogicError]
+    measures = []
+    safety = ScoreReq.Asil.B
+    rationale = "Verified by the unit tests of speed_signal_validator_test.cpp traced to SpeedLimiter.COMP_SpeedSignalValidator_001 to 003: GivenValidQualifierInRange_WhenValidated_ExpectValid, GivenInvalidQualifier_WhenValidated_ExpectInvalid, GivenSpeedAtAndAboveMaximum_WhenValidated_ExpectBoundaryRespected (boundary 300/301 km/h), GivenPreviousValidSample_WhenSpeedJumpsTooFar_ExpectInvalid, GivenPreviousValidSample_WhenSpeedChangesByMaxDelta_ExpectValid (boundary 3/4 km/h), GivenGradientFailure_WhenNextSampleIsNearRejectedOne_ExpectValid and GivenInvalidQualifierSample_WhenNextValidSampleJumps_ExpectValid, with 100 % statement and branch coverage gated in CI."
+    version = 1
+}
+
+ScoreReq.RootCauseAssessment OverspeedDetectorImplementationErrorAssessment {
+    root_causes = [speed_limiter_fta.OverspeedDetectorLogicError]
+    measures = []
+    safety = ScoreReq.Asil.B
+    rationale = "Verified by the unit tests of overspeed_detector_test.cpp traced to SpeedLimiter.COMP_OverspeedDetector_001 and 002: GivenSpeedAboveActivation_WhenHeldForDebounceCycles_ExpectOverspeed, GivenSpeedAtActivationThreshold_WhenHeld_ExpectNormal, GivenInterruptedOverspeed_WhenSpeedDropsBeforeDebounce_ExpectRestart, GivenMaximumLimit_WhenSpeedIsMaximum_ExpectNoWrapAround, GivenOverspeed_WhenSpeedWithinHysteresisBand_ExpectOverspeedKept, GivenOverspeed_WhenSpeedAtDeactivationThreshold_ExpectNormal and GivenOverspeed_WhenReset_ExpectNormal, with 100 % statement and branch coverage gated in CI."
+    version = 1
+}
+
+ScoreReq.RootCauseAssessment WarningManagerImplementationErrorAssessment {
+    root_causes = [speed_limiter_fta.WarningManagerLogicError]
+    measures = []
+    safety = ScoreReq.Asil.B
+    rationale = "Verified by the unit tests of warning_manager_test.cpp traced to SpeedLimiter.COMP_WarningManager_001 to 003: GivenInvalidSignal_WhenOverspeedDetected_ExpectSystemUnavailable, GivenUnavailable_WhenFewerValidCyclesThanRecovery_ExpectUnavailable (boundary 9/10 cycles), GivenRecovering_WhenSignalInvalidAgain_ExpectRecoveryRestarted, GivenValidSignal_WhenOverspeedDetected_ExpectOverspeedWarning and GivenValidSignal_WhenNoOverspeed_ExpectOff, with 100 % statement and branch coverage gated in CI."
+    version = 1
+}
+
+ScoreReq.RootCauseAssessment SpeedMonitorImplementationErrorAssessment {
+    root_causes = [
+        speed_limiter_fta.SpeedMonitorCompositionError,
+        speed_limiter_fta.LimitRangeCheckError,
+        speed_limiter_fta.ClearLimitResetError
+    ]
+    measures = []
+    safety = ScoreReq.Asil.B
+    rationale = "Verified by the unit tests of speed_monitor_test.cpp traced to SpeedLimiter.COMP_SpeedMonitor_001 to 003: GivenLimitInsideRange_WhenSet_ExpectAccepted, GivenLimitOutsideRange_WhenSet_ExpectRejectedAndPreviousLimitKept (boundaries 29/30 and 250/251 km/h), GivenNoLimit_WhenDrivingFast_ExpectOff, GivenOverspeedWarning_WhenLimitCleared_ExpectOff, GivenNoLimit_WhenSignalInvalid_ExpectSystemUnavailable and GivenOverspeedWarning_WhenSignalInvalid_ExpectSystemUnavailable, and by the integration tests of speed_monitoring_integration_test.cpp that exercise the composed units through IOverspeedWarningFunction."
+    version = 1
+}
+
+ScoreReq.RootCauseAssessment CyclicInvocationAssessment {
+    root_causes = [
+        speed_limiter_fta.StepNotCalledCyclically,
+        speed_limiter_fta.ConcurrentUnsynchronizedAccess
+    ]
+    measures = [SpeedLimiter.AOU_CyclicInvocation@1]
+    safety = ScoreReq.Asil.B
+    rationale = "SpeedLimiter.AOU_CyclicInvocation obliges the integrator to call Step every 10 ms and to call one instance from a single thread, which prevents both the timing deviation and the data race."
+    version = 1
+}
+
+ScoreReq.RootCauseAssessment WarningDisplayAssessment {
+    root_causes = [speed_limiter_fta.WarningOutputNotPresented]
+    measures = [SpeedLimiter.AOU_WarningDisplay@1]
+    safety = ScoreReq.Asil.B
+    rationale = "SpeedLimiter.AOU_WarningDisplay obliges the integrator to present every WarningOutput within 100 ms and distinguishably."
+    version = 1
+}
+
+ScoreReq.RootCauseAssessment SignalQualifierAssessment {
+    root_causes = [speed_limiter_fta.CorruptedSignalWithValidQualifier]
+    measures = [SpeedLimiter.AOU_SignalQualifier@1]
+    safety = ScoreReq.Asil.B
+    rationale = "SpeedLimiter.AOU_SignalQualifier obliges the integrator to mark samples that failed end-to-end protection as invalid. Residual corruptions are partially detected by the range and gradient checks of SpeedSignalValidator."
+    version = 1
+}
+
+ScoreReq.RootCauseAssessment UnboundedExecutionTimeAssessment {
+    root_causes = [speed_limiter_fta.UnboundedExecutionTime]
+    measures = []
+    safety = ScoreReq.Asil.B
+    rationale = "Does not apply: all public functions have constant run time (no loops, no recursion, no dynamic memory allocation, no blocking calls), see the Complexity section of each unit design."
+    version = 1
+}
+
+ScoreReq.RootCauseAssessment UseOutsideLifetimeAssessment {
+    root_causes = [speed_limiter_fta.UseOutsideLifetime]
+    measures = [SpeedLimiter.AOU_PublicApiOnly@1]
+    safety = ScoreReq.Asil.B
+    rationale = "SpeedLimiter.AOU_PublicApiOnly obliges the integrator to respect the 'Behavior is undefined unless:' contract of IOverspeedWarningFunction, which requires the instance to be within its lifetime."
+    version = 1
+}
+
+ScoreReq.RootCauseAssessment ImplementationUndefinedBehaviorAssessment {
+    root_causes = [speed_limiter_fta.ImplementationUndefinedBehavior]
+    measures = []
+    safety = ScoreReq.Asil.B
+    rationale = "The implementation uses only unsigned integer arithmetic without pointer arithmetic or arrays; threshold sums are widened to uint32_t (verified by GivenMaximumLimit_WhenSpeedIsMaximum_ExpectNoWrapAround). clang-tidy, -Wconversion -Wsign-conversion -Werror and the unit tests built with the asan and ubsan configurations run in CI."
+    version = 1
+}
+
+ScoreReq.RootCauseAssessment ExecutionEnvironmentAssessment {
+    root_causes = [
+        speed_limiter_fta.TechStackDefect,
+        speed_limiter_fta.PlatformLimitationOrDefect,
+        speed_limiter_fta.StackExhaustion
+    ]
+    measures = [SpeedLimiter.AOU_ExecutionEnvironment@1]
+    safety = ScoreReq.Asil.B
+    rationale = "SpeedLimiter.AOU_ExecutionEnvironment obliges the integrator to use the pinned or a qualified toolchain, to execute the tests on the target platform and to provide sufficient stack (no recursion, call depth at most 3)."
+    version = 1
+}
+
+ScoreReq.RootCauseAssessment FloatingPointExceptionTrappedAssessment {
+    root_causes = [speed_limiter_fta.FloatingPointExceptionTrapped]
+    measures = []
+    safety = ScoreReq.Asil.B
+    rationale = "Does not apply: ``speed_limiter`` performs no floating-point operations, so no floating-point exception can be raised or trapped."
+    version = 1
+}

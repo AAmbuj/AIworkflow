@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Every job calls tools/quality/check.sh <gate>: CI runs exactly what developers run locally.
+# Checkout v6 supports this repository's SHA-256 Git object format.
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup_bazel
+        with: { cache-key: format }
+      - run: tools/quality/check.sh format
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup_bazel
+        with: { cache-key: lint }
+      - run: tools/quality/check.sh lint
+
+  skills_sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup_bazel
+        with: { cache-key: skills }
+      - name: Synced score_tooling skills must not drift
+        run: tools/quality/check.sh skills
+
+  build_test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup_bazel
+        with: { cache-key: test }
+      - run: tools/quality/check.sh build test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-logs
+          path: bazel-testlogs/**/test.xml
+          if-no-files-found: ignore
+
+  traceability:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup_bazel
+        with: { cache-key: test }
+      - run: tools/quality/check.sh traceability report
+      - name: Copy SEooC HTML report out of the Bazel output tree
+        if: always()
+        run: cp -rL bazel-bin/speed_limiter/speed_limiter_doc/html seooc_report || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: speed_limiter-seooc-report
+          path: seooc_report
+          if-no-files-found: ignore
+
+  safety_sentinel:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup_bazel
+        with: { cache-key: sentinel }
+      - name: Safety Sentinel (SEooC safety work-product rules)
+        run: tools/quality/check.sh sentinel
+
+  coverage:
+    needs: build_test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup_bazel
+        with: { cache-key: cov }
+      - run: tools/quality/check.sh coverage
+      - name: Coverage report
+        if: always()
+        run: |
+          mkdir -p coverage_report
+          cp "$(bazel info output_path)/_coverage/_coverage_report.dat" coverage_report/lcov.info || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: coverage_report
+
+  sanitizers:
+    needs: build_test
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [asan, ubsan]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup_bazel
+        with: { cache-key: '${{ matrix.gate }}' }
+      - run: tools/quality/check.sh ${{ matrix.gate }}
